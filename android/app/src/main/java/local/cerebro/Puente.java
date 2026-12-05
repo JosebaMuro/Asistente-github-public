@@ -92,6 +92,9 @@ final class Puente {
     public void configurar() { app.runOnUiThread(app::pedirServidor); }
 
     @JavascriptInterface
+    public void buscar() { app.runOnUiThread(app::buscarPC); }
+
+    @JavascriptInterface
     public String servidor() { return app.servidor(); }
 
     void avisar(String evento, String json) {

@@ -7,16 +7,28 @@ android {
         applicationId "local.cerebro"
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 3
+        versionName "1.2.0"
+    }
+    signingConfigs {
+        // Clave fija de GitHub Actions (secretos ANDROID_KEYSTORE y ANDROID_KEYSTORE_PASSWORD)
+        fija {
+            def ks = System.getenv("CEREBRO_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("CEREBRO_KEYSTORE_PASSWORD")
+                keyAlias "cerebro"
+                keyPassword System.getenv("CEREBRO_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            // Se firma con la clave de depuración para que el APK sea instalable sin más pasos.
-            signingConfig signingConfigs.debug
+            // Con la clave fija si está; si no, la de depuración (instalable, pero no actualizable encima).
+            signingConfig System.getenv("CEREBRO_KEYSTORE") ? signingConfigs.fija : signingConfigs.debug
         }
     }
     compileOptions {

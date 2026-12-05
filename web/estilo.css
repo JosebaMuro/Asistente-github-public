@@ -156,3 +156,12 @@ code { font: 12px var(--f-mono); color: var(--ink); }
   .registro { max-height: 150px; }
 }
 @media (prefers-reduced-motion: reduce) { .rec, .estado-avatar.activo .pulso { animation: none; } }
+
+/* Conectar el móvil */
+.qr { align-self: center; background: #fff; border-radius: 12px; padding: 6px; line-height: 0; }
+.qr:empty { display: none; }
+.qr svg { width: 200px; height: 200px; }
+.direcciones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.direcciones code { font-size: 1rem; user-select: all; }
+.pasos-movil { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+.pasos-movil b { color: var(--ink); }

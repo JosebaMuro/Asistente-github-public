@@ -378,6 +378,20 @@
     form.append(inp, ok); $("#v-recetas").insertBefore(form, $("#desc-receta")); inp.focus();
   };
 
+  /* ---------- conectar el móvil ---------- */
+  async function cargarMovil() {
+    try {
+      const r = await api("/api/movil");
+      $("#qr-movil").innerHTML = r.qr || "";
+      const ul = $("#dir-movil"); ul.replaceChildren();
+      if (!r.direcciones.length) ul.append(el("li", "pista", "Este PC no tiene red. Conéctalo a la Wi-Fi."));
+      r.direcciones.forEach((d, i) => { const li = el("li"); li.append(el("code", null, d)); if (i === 0) li.append(el("small", null, " (Wi-Fi)")); ul.append(li); });
+      if (!r.accesible) ul.append(el("li", "pista", "El servidor solo escucha en este PC: pon host: 0.0.0.0 en config.yaml."));
+    } catch (e) { console.warn(e); }
+  }
+  document.querySelector('.pestana[data-p="movil"]').addEventListener("click", cargarMovil);
+  if (guardado.get("pestana", "") === "movil") cargarMovil();
+
   /* ---------- notas ---------- */
   async function cargarNotas() {
     try {

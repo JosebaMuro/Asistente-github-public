@@ -77,6 +77,7 @@
       <button type="button" role="tab" class="pestana activa" data-p="detalle">Detalle</button>
       <button type="button" role="tab" class="pestana" data-p="recetas">Recetas</button>
       <button type="button" role="tab" class="pestana" data-p="notas">Notas</button>
+      <button type="button" role="tab" class="pestana" data-p="movil">Móvil</button>
     </div>
     <section class="vista" id="v-detalle"></section>
     <section class="vista" id="v-recetas" hidden>
@@ -106,6 +107,16 @@
     <section class="vista" id="v-notas" hidden>
       <ul class="notas" id="lista-notas"></ul>
       <pre class="nota" id="nota-abierta" hidden></pre>
+    </section>
+    <section class="vista" id="v-movil" hidden>
+      <p class="pista">Conecta el móvil a la misma Wi-Fi que este PC (o a Tailscale).</p>
+      <div class="qr" id="qr-movil" aria-label="Código QR con la dirección de este PC"></div>
+      <ul class="direcciones" id="dir-movil"></ul>
+      <ol class="pasos-movil">
+        <li><b>App Android:</b> instala <code>Cerebro.apk</code>, ábrela y pulsa <i>Buscar mi PC</i>. Si no lo encuentra, escribe la dirección de arriba.</li>
+        <li><b>Sin instalar nada:</b> escanea el QR con la cámara y, en el navegador, elige <i>Añadir a pantalla de inicio</i>.</li>
+        <li><b>Si el móvil no conecta</b> en Windows: ejecuta <code>permitir-movil.bat</code> (pide permiso de administrador una vez).</li>
+      </ol>
     </section>
   </aside>
 </div>
