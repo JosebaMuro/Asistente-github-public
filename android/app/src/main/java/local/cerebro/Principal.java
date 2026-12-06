@@ -72,7 +72,7 @@ public class Principal extends Activity {
         });
         pedirPermisos();
         reenviarPendientes();
-        if (servidor().isEmpty()) pedirServidor();
+        if (servidor().isEmpty()) buscarPC();
         else if (!recibir(getIntent())) web.loadUrl(servidor() + "/");
     }
 
@@ -98,16 +98,62 @@ public class Principal extends Activity {
         campo.setText(servidor().isEmpty() ? "http://192.168.1.10:8765" : servidor());
         new AlertDialog.Builder(this)
                 .setTitle("Dirección de tu PC")
-                .setMessage("La que muestra Cerebro al arrancar en el PC (misma Wi-Fi o Tailscale).")
+                .setMessage("La que muestra Cerebro en el PC, en la pestaña Móvil (misma Wi-Fi o Tailscale).")
                 .setView(campo)
                 .setCancelable(!servidor().isEmpty())
                 .setPositiveButton("Conectar", (d, w) -> {
                     String u = campo.getText().toString().trim().replaceAll("/+$", "");
                     if (!u.startsWith("http")) u = "http://" + u;
-                    prefs.edit().putString("servidor", u).apply();
-                    web.loadUrl(u + "/");
+                    if (!u.matches("^https?://[^/]+:\\d+.*")) u = u + ":" + Buscador.PUERTO;
+                    usar(u);
                 })
+                .setNeutralButton("Buscar mi PC", (d, w) -> buscarPC())
                 .show();
+    }
+
+    void usar(String u) {
+        prefs.edit().putString("servidor", u).apply();
+        web.loadUrl(u + "/");
+    }
+
+    /** Busca Cerebro en la Wi-Fi. Si hay uno, conecta; si hay varios, deja elegir; si no, pide la dirección. */
+    void buscarPC() {
+        AlertDialog espera = new AlertDialog.Builder(this)
+                .setTitle("Buscando tu PC…")
+                .setMessage("Mirando en tu Wi-Fi qué equipo tiene Cerebro abierto. Tarda unos segundos.")
+                .setCancelable(false)
+                .show();
+        new Thread(() -> {
+            String previo = servidor();
+            List<String> hallados = new ArrayList<>();
+            if (!previo.isEmpty() && Buscador.responde(previo, 1500)) hallados.add(previo);
+            else hallados = Buscador.buscar();
+            final List<String> lista = hallados;
+            runOnUiThread(() -> {
+                espera.dismiss();
+                if (isFinishing()) return;
+                if (lista.size() == 1) {
+                    aviso("Conectado a " + lista.get(0));
+                    usar(lista.get(0));
+                } else if (lista.size() > 1) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("He encontrado varios PC")
+                            .setItems(lista.toArray(new String[0]), (d, i) -> usar(lista.get(i)))
+                            .setNeutralButton("Escribir dirección", (d, w) -> pedirServidor())
+                            .show();
+                } else {
+                    new AlertDialog.Builder(this)
+                            .setTitle("No encuentro tu PC")
+                            .setMessage("Comprueba que Cerebro está abierto en el PC y que el móvil está en la misma Wi-Fi. "
+                                    + "En Windows, ejecuta permitir-movil.bat una vez. También puedes escribir la dirección "
+                                    + "que sale en la pestaña Móvil de Cerebro.")
+                            .setPositiveButton("Escribir dirección", (d, w) -> pedirServidor())
+                            .setNeutralButton("Reintentar", (d, w) -> buscarPC())
+                            .setCancelable(!servidor().isEmpty())
+                            .show();
+                }
+            });
+        }).start();
     }
 
     /** Lo que llega con "Compartir": texto al cuadro de pegar, archivos directos a la bandeja. */

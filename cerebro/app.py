@@ -54,20 +54,26 @@ def _norm(s: str) -> str:
 
 
 def _ips() -> list[str]:
-    ips = set()
+    """IPs de este PC, primero la de la red por la que sale (la Wi-Fi de casa, normalmente)."""
+    principal, otras = None, set()
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("10.255.255.255", 1))
-        ips.add(s.getsockname()[0])
+        principal = s.getsockname()[0]
         s.close()
     except OSError:
         pass
     try:
         for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ips.add(info[4][0])
+            otras.add(info[4][0])
     except OSError:
         pass
-    return sorted(i for i in ips if not i.startswith("127."))
+    malas = ("127.", "169.254.", "0.")
+    lista = [principal] if principal and not principal.startswith(malas) else []
+    # Detrás: Tailscale (100.x) y luego el resto (máquinas virtuales, WSL…)
+    resto = sorted((i for i in otras if i not in lista and not i.startswith(malas)),
+                   key=lambda i: (not i.startswith("192.168."), not i.startswith("100."), i))
+    return lista + resto
 
 
 # --- estado -----------------------------------------------------------------
@@ -87,6 +93,23 @@ async def estado():
         "avatar": hub.estado_avatar, "preparacion": hub.preparacion,
         "direcciones": [f"http://{ip}:{puerto}" for ip in _ips()],
     }
+
+
+@app.get("/api/movil")
+async def movil():
+    """Direcciones para conectar el móvil y un QR con la primera (la de la Wi-Fi)."""
+    puerto = CONFIG["servidor"]["puerto"]
+    direcciones = [f"http://{ip}:{puerto}" for ip in _ips()]
+    qr = ""
+    if direcciones:
+        try:
+            import segno
+
+            qr = segno.make(direcciones[0], error="m").svg_inline(scale=6, border=2, omitsize=True, dark="#0b0e1a", light="#ffffff")
+        except Exception:  # noqa: BLE001
+            log.exception("No pude crear el QR")
+    escucha = CONFIG["servidor"]["host"] not in ("127.0.0.1", "localhost")
+    return {"direcciones": direcciones, "qr": qr, "accesible": escucha}
 
 
 @app.get("/api/grafo")

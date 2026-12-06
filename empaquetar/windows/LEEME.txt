@@ -6,8 +6,10 @@ CEREBRO LOCAL para Windows (portable, no se instala)
    La primera vez descarga los modelos (unos 10 GB). Verás el progreso en el avatar.
 3. Para que arranque solo al encender el PC, sin iniciar sesión:
    clic derecho en instalar-servicio.bat > Ejecutar como administrador.
-4. En el móvil: instala Cerebro.apk y escribe la dirección que muestra
-   instalar-servicio.bat (http://IP-de-tu-PC:8765).
+4. En el móvil: instala Cerebro.apk, ábrela y pulsa "Buscar mi PC" (misma Wi-Fi).
+   La primera vez que abres Cerebro.bat, Windows pide permiso para abrir el puerto 8765
+   en el cortafuegos: acéptalo. Si el móvil no conecta, ejecuta permitir-movil.bat.
+   La dirección y un QR están en la pestaña "Móvil" de la interfaz.
 
 Terminal: Cerebro-TUI.bat
 GPU: NVIDIA (driver 576 o superior, CUDA 12.9) o AMD Radeon (driver Adrenalin: ROCm o Vulkan).

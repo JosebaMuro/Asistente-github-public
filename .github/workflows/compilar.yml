@@ -20,7 +20,15 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
+      # Firma fija (secreto ANDROID_KEYSTORE): así cada versión nueva se instala encima de la anterior.
+      # Sin el secreto se firma con una clave de depuración nueva y hay que desinstalar antes de actualizar.
+      - name: Clave de firma
+        env: { CLAVE: "${{ secrets.ANDROID_KEYSTORE }}" }
+        run: |
+          if [ -n "$CLAVE" ]; then echo "$CLAVE" | base64 -d > "$RUNNER_TEMP/cerebro.jks"; echo "CEREBRO_KEYSTORE=$RUNNER_TEMP/cerebro.jks" >> "$GITHUB_ENV"
+          else echo "::warning::Sin secreto ANDROID_KEYSTORE: el APK no se podrá instalar encima del anterior"; fi
       - run: gradle -p android assembleRelease --no-daemon
+        env: { CEREBRO_KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" }
       - run: cp android/app/build/outputs/apk/release/app-release.apk Cerebro.apk
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Cerebro.apk }

@@ -140,6 +140,7 @@ rich==15.0.0
 rich-argparse==1.8.0
 rpds-py==2026.9.1
 s3transfer==0.19.3
+segno==1.6.6
 semver==3.1.2
 setuptools==84.2.1
 sherpa-onnx-core==2.0.2

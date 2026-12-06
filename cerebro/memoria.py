@@ -44,6 +44,17 @@ def _entorno() -> None:
         "REQUIRE_AUTHENTICATION": "false",
         "FASTEMBED_CACHE_PATH": str(CONFIG["rutas"]["modelos"] / "fastembed"),
     }
+    # Codificaciones de tiktoken que trae litellm: así Cognee no las descarga de internet
+    try:
+        import importlib.util
+
+        spec = importlib.util.find_spec("litellm")
+        if spec and spec.submodule_search_locations:
+            tk = os.path.join(list(spec.submodule_search_locations)[0], "litellm_core_utils", "tokenizers")
+            if os.path.isdir(tk):
+                valores["TIKTOKEN_CACHE_DIR"] = tk
+    except Exception:  # noqa: BLE001
+        pass
     for k, v in valores.items():
         os.environ.setdefault(k, v)
 

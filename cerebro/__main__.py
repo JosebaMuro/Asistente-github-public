@@ -58,7 +58,14 @@ def main(argv: list[str] | None = None) -> None:
 
     from .config import CONFIG
 
-    print(f"\n  Cerebro local en http://localhost:{CONFIG['servidor']['puerto']}  (Ctrl+C para salir)\n")
+    from .app import _ips
+
+    puerto = CONFIG["servidor"]["puerto"]
+    print(f"\n  Cerebro local en http://localhost:{puerto}  (Ctrl+C para salir)")
+    if CONFIG["servidor"]["host"] not in ("127.0.0.1", "localhost"):
+        for ip in _ips()[:3]:
+            print(f"  Desde el móvil:  http://{ip}:{puerto}")
+    print()
     uvicorn.run("cerebro.app:app", host=CONFIG["servidor"]["host"], port=int(CONFIG["servidor"]["puerto"]),
                 log_level="warning", ws_ping_interval=20)
 
